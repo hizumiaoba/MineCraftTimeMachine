@@ -226,8 +226,11 @@ void scanDirectoryProgressUpdateListenerShouldReceiveProgressUpdates()
   List<DirectoryTraversalProgressEvent> capturedEvents = eventArgumentCaptor.getAllValues();
   assertThat(capturedEvents).isNotEmpty();
 
-  assertThat(capturedEvents.get(capturedEvents.size() - 1).current()).isEqualTo(2);
-  assertThat(capturedEvents.get(capturedEvents.size() - 1).total()).isEqualTo(2);
+  // Progress events are delivered asynchronously and may arrive out of order, so assert that a
+  // final progress event (current == total == 2) was received rather than relying on capture order.
+  assertThat(capturedEvents.stream()
+          .anyMatch(event -> event.current() == 2 && event.total() == 2))
+      .isTrue();
 }
 
   @Test
